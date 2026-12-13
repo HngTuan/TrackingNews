@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RawPulse — Cập Nhật Truyện Chính Thức Theo Thời Gian Thực</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            surface: {
+              950: '#0b0c10',
+              900: '#12141a',
+              800: '#1a1d26',
+              700: '#252936'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .drawer-transition { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    .hero-poster {
+      transform: perspective(900px) rotateY(-8deg) rotateZ(2deg);
+      transition: transform 0.35s ease;
+    }
+    .hero-poster:hover {
+      transform: perspective(900px) rotateY(-2deg) rotateZ(0deg) scale(1.03);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-surface-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30">
+
+  <!-- ==================== CLEAN READER HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-surface-950/90 backdrop-blur-md">
+    <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button type="button" id="btn-brand-home" class="flex items-center gap-2 shrink-0 cursor-pointer">
+        <span class="px-2 py-1 rounded-md bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-extrabold text-xs tracking-tight">RAW</span>
+        <span class="font-bold text-sm sm:text-base tracking-tight">Pulse</span>
+      </button>
+
+      <!-- Minimal Navigation (Trang chủ • Theo dõi • Lịch sử) -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button type="button" data-tab="home" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide transition cursor-pointer">
+          Trang chủ
+        </button>
+        <button type="button" data-tab="following" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5 transition cursor-pointer">
+          <span>Theo dõi</span>
+          <span id="nav-count-follow" class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">0</span>
+        </button>
+        <button type="button" data-tab="history" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5 transition cursor-pointer">
+          <span>Lịch sử</span>
+          <span id="nav-count-history" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Search + Notification Bell + Theme -->
+      <div class="flex items-center gap-2 flex-1 md:flex-initial justify-end max-w-md">
+        <!-- Quick Search (searches IndexedDB catalog + instant API fallback) -->
+        <div class="relative flex-1 md:w-60 lg:w-72">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="global-search" type="text" placeholder="Tìm truyện (Nhật / Anh / Việt)..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-slate-100 dark:bg-surface-800 border border-slate-200/80 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button type="button" id="btn-notifications" title="Thông báo chương mới" class="relative p-2 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Notification Popover -->
+          <div id="notif-popover" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden z-50">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold">Thông báo chương mới</span>
+                <span id="notif-unread-label" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-500">0 mới</span>
+              </div>
+              <button type="button" id="btn-mark-all-read" class="text-[11px] text-indigo-500 hover:underline cursor-pointer">Đánh dấu đã đọc</button>
+            </div>
+            <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5"></div>
+            <div class="px-4 py-2.5 bg-slate-50 dark:bg-surface-950/60 border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">Thông báo trình duyệt</span>
+              <button type="button" id="btn-browser-notif" class="font-medium text-indigo-500 hover:underline cursor-pointer">Bật thông báo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button type="button" id="btn-theme" title="Đổi giao diện Sáng / Tối" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="btn-mobile-menu" title="Menu" class="md:hidden p-2 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 text-slate-600 dark:text-slate-300 cursor-pointer shrink-0">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-200 dark:border-white/10 bg-white dark:bg-surface-950 px-3 py-2">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-tab="home" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Trang chủ</button>
+        <button type="button" data-tab="following" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Theo dõi</button>
+        <button type="button" data-tab="history" class="nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Lịch sử</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1400px] mx-auto px-3 sm:px-6 py-5 pb-16">
+
+    <!-- ==================== VIEW 1: HOME (LEFT BXH + RIGHT HERO BANNER & LATEST GRID) ==================== -->
+    <section id="view-home" class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- LEFT SIDEBAR: BẢNG XẾP HẠNG (Modeled after Reference Image 3) -->
+      <aside class="w-full lg:w-72 xl:w-80 shrink-0 lg:sticky lg:top-20 rounded-2xl bg-white dark:bg-surface-900 border border-slate-200/80 dark:border-white/10 p-3.5 space-y-3">
+        <!-- Main BXH Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-surface-950 border border-slate-200/70 dark:border-white/5">
+          <button type="button" data-bxh-mode="series" class="bxh-mode-btn py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span>BXH truyện</span>
+          </button>
+          <button type="button" data-bxh-mode="trending" class="bxh-mode-btn py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+            <span>Đang hot</span>
+          </button>
+        </div>
+
+        <!-- Timeframe Tabs: Ngày / Tuần / Tháng / Tổng -->
+        <div class="grid grid-cols-4 gap-1 border-b border-slate-200 dark:border-white/10 pb-2">
+          <button type="button" data-bxh-period="day" class="bxh-period-btn py-1 rounded-md text-[11px] font-medium transition cursor-pointer">Ngày</button>
+          <button type="button" data-bxh-period="week" class="bxh-period-btn py-1 rounded-md text-[11px] font-medium transition cursor-pointer">Tuần</button>
+          <button type="button" data-bxh-period="month" class="bxh-period-btn py-1 rounded-md text-[11px] font-medium transition cursor-pointer">Tháng</button>
+          <button type="button" data-bxh-period="all" class="bxh-period-btn py-1 rounded-md text-[11px] font-medium transition cursor-pointer">Tổng</button>
+        </div>
+
+        <!-- Top 10 List -->
+        <div id="bxh-list" class="space-y-1.5"></div>
+      </aside>
+
+      <!-- RIGHT MAIN COLUMN: HERO BANNER + MỚI CẬP NHẬT -->
+      <div class="flex-1 min-w-0 w-full space-y-6">
+
+        <!-- HERO BANNER CAROUSEL: TRUYỆN MỚI VỪA CẬP NHẬT -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Mới vừa cập nhật
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-hero-prev" title="Trước" class="w-8 h-8 rounded-full bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 hover:border-indigo-500 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-hero-playpause" title="Tạm dừng / Tiếp tục chuyển banner" class="w-8 h-8 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="pause" id="icon-hero-pp" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" id="btn-hero-next" title="Tiếp" class="w-8 h-8 rounded-full bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 hover:border-indigo-500 flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Card -->
+          <div id="hero-banner" class="relative rounded-2xl overflow-hidden bg-surface-900 border border-slate-200/80 dark:border-white/10 min-h-[260px] sm:min-h-[300px] text-white"></div>
+
+          <!-- Hero Dots -->
+          <div id="hero-dots" class="flex items-center justify-center gap-1.5"></div>
+        </div>
+
+        <!-- LATEST UPDATED GRID SECTION -->
+        <div class="space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider">Mới cập nhật</h2>
+              <span id="catalog-count-subtle" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- Compact Type Pills -->
+              <div class="inline-flex items-center bg-slate-100 dark:bg-surface-900 p-0.5 rounded-lg border border-slate-200/80 dark:border-white/10">
+                <button type="button" data-type="ALL" class="type-pill px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">Tất cả</button>
+                <button type="button" data-type="Manga" class="type-pill px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">Manga</button>
+                <button type="button" data-type="Manhwa" class="type-pill px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">Manhwa</button>
+                <button type="button" data-type="Manhua" class="type-pill px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">Manhua</button>
+              </div>
+
+              <!-- Status Filter (Tiến độ hoàn thành) -->
+              <select id="feed-status" class="text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface-900 border border-slate-200/80 dark:border-white/10 focus:outline-none">
+                <option value="ALL">Mọi tiến độ</option>
+                <option value="Còn tiếp">Còn tiếp</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+                <option value="Tạm ngưng">Tạm ngưng</option>
+              </select>
+
+              <!-- Sort -->
+              <select id="feed-sort" class="text-xs px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface-900 border border-slate-200/80 dark:border-white/10 focus:outline-none">
+                <option value="newest">Mới cập nhật</option>
+                <option value="popular">Phổ biến nhất</option>
+                <option value="chapter">Nhiều chương nhất</option>
+              </select>
+
+              <!-- View Toggle -->
+              <div class="inline-flex items-center bg-slate-100 dark:bg-surface-900 p-0.5 rounded-lg border border-slate-200/80 dark:border-white/10">
+                <button type="button" id="btn-view-grid" title="Lưới bìa" class="p-1.5 rounded-md transition cursor-pointer">
+                  <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" id="btn-view-table" title="Danh sách gọn" class="p-1.5 rounded-md transition cursor-pointer">
+                  <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Live API Search Banner (shown when searching) -->
+          <div id="search-api-bar" class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span id="search-api-msg" class="text-indigo-600 dark:text-indigo-300"></span>
+            <button type="button" id="btn-search-remote" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium cursor-pointer">Tìm thêm trên AniList &amp; MangaDex</button>
+          </div>
+
+          <!-- Cards / Table Output -->
+          <div id="feed-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRUYỆN THEO DÕI ==================== -->
+    <section id="view-following" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            <i data-lucide="bookmark" class="w-5 h-5 text-amber-500"></i>
+            Truyện đang theo dõi
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tự động kiểm tra và báo ngay khi có chương mới phát hành trên trang gốc.</p>
+        </div>
+        <button type="button" id="btn-check-follow-updates" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Kiểm tra chương mới ngay</span>
+        </button>
+      </div>
+
+      <div id="following-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: LỊCH SỬ ĐỌC ==================== -->
+    <section id="view-history" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-indigo-500"></i>
+            Lịch sử đã xem &amp; đọc
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tự động lưu lại các bộ truyện và chương bạn vừa mở.</p>
+        </div>
+        <button type="button" id="btn-clear-history" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs text-slate-500 hover:text-rose-500 hover:border-rose-500/30 transition cursor-pointer">
+          Xóa toàn bộ lịch sử
+        </button>
+      </div>
+
+      <div id="history-list" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- ==================== SERIES DETAIL DRAWER ==================== -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs"></div>
+  <aside id="detail-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-surface-900 border-l border-slate-200 dark:border-white/10 shadow-2xl translate-x-full drawer-transition flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="drawer-type-badge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Manga</span>
+        <span id="drawer-platform-badge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-surface-800 text-slate-600 dark:text-slate-300 truncate">Shonen Jump+</span>
+      </div>
+      <button type="button" id="btn-close-drawer" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-800 text-slate-500 cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="drawer-content" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+  </aside>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. HIDDEN 172-SITE ENGINE REGISTRY (USED SILENTLY FOR DIRECT-LINK MATCHING)
+    // =========================================================================
+    const OFFICIAL_REGISTRY = [
+      ['Comici+', 'Champion Cross', 'championcross.jp'],
+      ['Comici+', 'Comic Growl', 'comic-growl.com'],
+      ['Comici+', 'Young Champion', 'youngchampion.jp'],
+      ['Comici+', 'Young Animal', 'younganimal.com'],
+      ['Comici+', 'Hana to Yume', 'hanayume.com'],
+      ['Comici+', 'Big Comics', 'bigcomics.jp'],
+      ['Comici+', 'Rimacomi+', 'rimacomiplus.jp'],
+      ['Comici+', "HERO'S Web", 'heros-web.com'],
+      ['Comici+', 'Takecomic', 'takecomic.jp'],
+      ['Comici+', 'Hayacomic', 'hayacomic.jp'],
+      ['Comici+', 'MAGKAN', 'kansai.mag-garden.co.jp'],
+      ['Comici+', 'COMIC MeDu', 'g-comi.jp'],
+      ['Comici+', 'Comic PASH!', 'comicpash.jp'],
+      ['Comici+', 'KimiComi', 'kimicomi.com'],
+      ['Comici+', 'Comic Room Base', 'comic-room-base.com'],
+      ['Comici+', 'Comirela', 'comirela.com'],
+      ['Comici+', 'BiBiBi Comic', 'bibibi-comic.com'],
+      ['Comici+', 'Mangalt', 'mangalt.jp'],
+      ['Comici+', 'Comici Comic', 'comics.comici.jp'],
+      ['Comici+', 'Comic Ride', 'comicride.jp'],
+      ['Comici+', 'Manga Bang Comics', 'comics.manga-bang.com'],
+      ['Comici+', 'MangaSPA!', 'mangaspa.nikkan-spa.jp'],
+      ['Comici+', 'Asacomi', 'asacomi.jp'],
+      ['Comici+', 'NamiComic', 'namicomic.jp'],
+      ['Comici+', 'Pia Comic', 'piacomic.jp'],
+      ['Comici+', 'Comic J&N', 'comic.j-nbooks.jp'],
+      ['Comici+', 'booklistaSTUDIOweb', 'studio.booklista.co.jp'],
+      ['Comici+', 'Manga Zegra', 'manga-zegra.com'],
+      ['Comici+', 'MANGABU', 'mangabu.jp'],
+      ['Comici+', 'Comic Ryu Live', 'comic-ryu.jp'],
+      ['Comici+', 'BUNCOMI', 'buncomi.bunshun.jp'],
+      ['PUBLUS / NFBR', 'BookWalker Manga', 'bookwalker.jp'],
+      ['PUBLUS / NFBR', 'Pixiv Comic Store', 'comic-store-viewer.pixiv.net'],
+      ['PUBLUS / NFBR', 'DMM Books', 'book.dmm.com'],
+      ['PUBLUS / NFBR', 'FANZA Books', 'book.dmm.co.jp'],
+      ['PUBLUS / NFBR', 'PASH UP!', 'pash-up.jp'],
+      ['PUBLUS / NFBR', 'COMIC nettai', 'comicnettai.com'],
+      ['PUBLUS / NFBR', 'Comic Boost', 'comic-boost.com'],
+      ['PUBLUS / NFBR', 'd Anime Store', 'animestore.docomo.ne.jp'],
+      ['PUBLUS / NFBR', 'dブック', 'dbook.docomo.ne.jp'],
+      ['PUBLUS / NFBR', 'マンガBANG', 'manga-bang.com'],
+      ['GigaViewer', 'Shonen Jump+', 'shonenjumpplus.com'],
+      ['GigaViewer', 'Tonari no Young Jump', 'tonarinoyj.jp'],
+      ['GigaViewer', 'Sunday Webry', 'sunday-webry.com'],
+      ['GigaViewer', 'Comic Days', 'comic-days.com'],
+      ['GigaViewer', 'Kurage Bunch', 'kuragebunch.com'],
+      ['GigaViewer', 'MAGCOMI', 'magcomi.com'],
+      ['GigaViewer', 'Comic Gardo', 'comic-gardo.com'],
+      ['GigaViewer', 'Comic Zenon', 'comic-zenon.com'],
+      ['GigaViewer', 'Web Action', 'comic-action.com'],
+      ['GigaViewer', 'Comic Trail', 'comic-trail.com'],
+      ['GigaViewer', 'Feel Web', 'feelweb.jp'],
+      ['GigaViewer', 'Comic Earth Star', 'comic-earthstar.com'],
+      ['GigaViewer', 'Comic Border', 'comicborder.com'],
+      ['GigaViewer', 'COMIC OGYAAA!!', 'comic-ogyaaa.com'],
+      ['GigaViewer', 'Comic Seasons', 'comic-seasons.com'],
+      ['GigaViewer', 'COMIC Y-OURS', 'comic-y-ours.com'],
+      ['GigaViewer', 'Ichicomi', 'ichicomi.com'],
+      ['GigaViewer', 'Manga Time Square', 'mangatime-square.com'],
+      ['GigaViewer', 'OUR FEEL', 'ourfeel.jp'],
+      ['GigaViewer', '&Sofa', 'andsofa.com'],
+      ['GigaViewer', 'Morning two', 'morningtwo.com'],
+      ['GigaViewer', '月マガ基地', 'getsumagakichi.com'],
+      ['GigaViewer', 'Biblio Sirius', 'bibliosirius.com'],
+      ['GigaViewer', 'Comic Bunch Kai', 'comicbunch-kai.com'],
+      ['SpeedBinb', 'Yanmaga Web', 'yanmaga.jp'],
+      ['SpeedBinb', "Comic C'moA", 'cmoa.jp'],
+      ['SpeedBinb', 'GauGau Monster+', 'gaugau.futabanet.jp'],
+      ['SpeedBinb', 'BookLive', 'booklive.jp'],
+      ['SpeedBinb', 'Voltage Comics', 'voltage-comics.com'],
+      ['SpeedBinb', 'Manga Yomonga', 'yomonga.com'],
+      ['SpeedBinb', 'Bookhodai', 'bookhodai.jp'],
+      ['SpeedBinb', 'Ohta Web Comic', 'webcomic.ohtabooks.com'],
+      ['SpeedBinb', 'e-Comic Store', 'e-comi.shogakukan.co.jp'],
+      ['SpeedBinb', 'Kirapo', 'kirapo.jp'],
+      ['SpeedBinb', 'Comic Polca', '123hon.com/polca'],
+      ['SpeedBinb', 'Comic Nova', '123hon.com/nova'],
+      ['SpeedBinb', 'Comic Porta', 'comic-porta.com'],
+      ['SpeedBinb', 'Super Hero Comics', 'televikun-super-hero-comics.com'],
+      ['SpeedBinb', 'S-MANGA', 's-manga.net'],
+      ['SpeedBinb', 'ブッコミ', 'sp.handycomic.jp'],
+      ['SpeedBinb', 'Kodansha Comic', 'kodansha.co.jp/comic'],
+      ['SpeedBinb', 'Futabasha', 'futabasha.co.jp'],
+      ['SpeedBinb', 'Hayakawa', 'hayakawa-online.co.jp'],
+      ['SpeedBinb', 'MangaPlaza', 'mangaplaza.com'],
+      ['Bambi', 'MagaPoke', 'pocket.shonenmagazine.com'],
+      ['Bambi', 'K MANGA', 'kmanga.kodansha.com'],
+      ['Bambi', 'Ciao Plus', 'ciao.shogakukan.co.jp'],
+      ['Square Enix', 'ガンガンONLINE', 'ganganonline.com'],
+      ['Square Enix', 'マンガUP', 'manga-up.com'],
+      ['Square Enix', '月刊少年ガンガン', 'magazine.jp.square-enix.com/gangan/'],
+      ['Square Enix', '月刊Gファンタジー', 'magazine.jp.square-enix.com/gfantasy/'],
+      ['Square Enix', 'ガンガンJOKER', 'magazine.jp.square-enix.com/joker/'],
+      ['Square Enix', 'ヤングガンガン', 'magazine.jp.square-enix.com/yg/'],
+      ['Square Enix', '月刊ビッグガンガン', 'magazine.jp.square-enix.com/biggangan/'],
+      ['Square Enix', 'MANGA UP! Global', 'global.manga-up.com'],
+      ['Starts Publishing', 'comicグラスト', 'novema.jp/grast'],
+      ['Starts Publishing', 'noicomi', 'no-ichigo.jp'],
+      ['Starts Publishing', 'comic BERRYS', 'berrys-cafe.jp'],
+      ['Starts Publishing', 'OZcomics', 'ozmall.co.jp/ozcomics'],
+      ['Starts Publishing', 'BeLuck', 'novema.jp/beluck'],
+      ['CLIP STUDIO READER', 'Fire CROSS', 'firecross.jp'],
+      ['CLIP STUDIO READER', 'Com!cFesta', 'comic.iowl.jp'],
+      ['CLIP STUDIO READER', 'アクセスBOOKS', 's.accessbooks.jp'],
+      ['CLIP STUDIO READER', 'スゴコミック', 'nadeshiko-shoten.jp'],
+      ['CLIP STUDIO READER', 'honto', 'honto.jp'],
+      ['CLIP STUDIO READER', 'DRE Comics', 'drecom-media.jp/drecomics'],
+      ['CLIP STUDIO READER', '白泉社 e-net!', 'hakusensha-e.net'],
+      ['CLIP STUDIO READER', 'Happyコミック', 'happycomic.jp'],
+      ['CLIP STUDIO READER', 'Comist', 'comist.jp'],
+      ['CLIP STUDIO READER', 'Galcomi', 'galcomi.jp'],
+      ['CLIP STUDIO READER', 'いつでも書店', 'itsudoco.com'],
+      ['CLIP STUDIO READER', 'ラクラクコミック', 'rakurakucomic.com'],
+      ['Sharp Eblieva', 'COCORO BOOKS', 'galapagosstore.com'],
+      ['Sharp Eblieva', 'コミック.jp', 'comic.jp'],
+      ['Sharp Eblieva', 'music.jp', 'music-book.jp'],
+      ['Kadokawa', 'ComiWalker', 'comic-walker.com'],
+      ['Kadokawa', 'Niconico Manga', 'manga.nicovideo.jp'],
+      ['Kadokawa', 'pixiv Comic', 'pixiv.net'],
+      ['Kadokawa', 'U-NEXT', 'video.unext.jp'],
+      ['Kadokawa', 'DLsite Play', 'dlsite.com'],
+      ['Kadokawa', 'EbookJapan', 'ebookjapan.yahoo.co.jp'],
+      ['Kadokawa', 'GANMA!', 'ganma.jp'],
+      ['Kadokawa', 'コイコミ', 'coicomi.com'],
+      ['Kadokawa', 'Drecomi+', 'drecomi-plus.jp'],
+      ['Kadokawa', 'まんが王国', 'comic.k-manga.jp'],
+      ['Kadokawa', 'Piccoma', 'piccoma.com'],
+      ['Kadokawa', 'Comico', 'comico.jp'],
+      ['Kadokawa', 'まんがセゾン', 'mechacomi.jp'],
+      ['Kadokawa', 'Corona EX', 'to-corona-ex.com'],
+      ['Kadokawa', 'COMIC FUZ', 'comic-fuz.com'],
+      ['Kadokawa', 'Cycomics', 'cycomi.com'],
+      ['Kadokawa', 'YanJan!', 'ynjn.jp'],
+      ['Kadokawa', 'Goraku Web!', 'gorakuweb.com'],
+      ['Kadokawa', 'JUMP TOON', 'jumptoon.com'],
+      ['Kadokawa', 'Jump TOON NEXT!', 'jumptoon-next.com'],
+      ['Kadokawa', 'Jump Rookie', 'rookie.shonenjump.com'],
+      ['Kadokawa', 'Comici', 'comici.jp'],
+      ['Kadokawa', 'Alphapolis', 'alphapolis.co.jp'],
+      ['Kadokawa', 'ふゅーぷろComics', 'fupro-comics.com'],
+      ['Kadokawa', 'Amazon Kindle', 'amazon.co.jp'],
+      ['Kadokawa', 'Mecha Comic', 'mechacomic.jp'],
+      ['Kadokawa', 'Ura Sunday', 'urasunday.com'],
+      ['Kadokawa', 'Zebrack', 'zebrack-comic.shueisha.co.jp'],
+      ['Kadokawa', 'フラコミlike!', 'flowercomics.jp'],
+      ['Kadokawa', 'CoroCoro', 'corocoro.jp'],
+      ['Kadokawa', 'Zero Sum Online', 'zerosumonline.com'],
+      ['Kadokawa', 'Mangano', 'manga-no.com'],
+      ['Kadokawa', 'マンガMee', 'manga-mee.jp'],
+      ['Kadokawa', 'MangaMeets', 'manga-meets.jp'],
+      ['Kadokawa', 'Souffle', 'souffle.life'],
+      ['Kadokawa', 'マンガPark', 'manga-park.com'],
+      ['Kadokawa', 'Comic Owl', 'owl-comic.jp'],
+      ['Kadokawa', 'マンガボックス', 'mangabox.me'],
+      ['Kadokawa', 'Yawaspi', 'yawaspi.com'],
+      ['Kadokawa', '週プレNEWS', 'wpb.shueisha.co.jp'],
+      ['Kadokawa', '秋田書店', 'akitashoten.co.jp'],
+      ['Kadokawa', '最前線', 'sai-zen-sen.jp'],
+      ['Manhwa KR', 'Naver Webtoon', 'comic.naver.com'],
+      ['Manhwa KR', 'WEBTOON', 'webtoons.com'],
+      ['Manhwa KR', 'KakaoPage', 'page.kakao.com'],
+      ['Manhwa KR', 'Kakao Webtoon', 'webtoon.kakao.com'],
+      ['Manhwa KR', 'Ridibooks', 'ridibooks.com'],
+      ['Manhwa KR', 'Lezhin', 'lezhin.com'],
+      ['Manhua CN', 'Bilibili Manhua', 'manga.bilibili.com'],
+      ['Manhua CN', 'Kuaikan', 'kuaikanmanhua.com'],
+      ['Manhua CN', 'Tencent Dongman', 'ac.qq.com']
+    ].map(([engine, name, domain]) => ({ engine, name, domain }))
+     .sort((a, b) => b.domain.length - a.domain.length);
+
+    // =========================================================================
+    // 2. INITIAL VERIFIED DIRECT-LINK SERIES (INSTANT RICH FIRST PAINT)
+    // =========================================================================
+    const SEED_SERIES = [
+      {
+        seriesId: 's-csm',
+        anilistSearch: 'Chainsaw Man',
+        title: 'Chainsaw Man',
+        nativeTitle: 'チェンソーマン',
+        description: 'Denji sống cùng Quỷ Cưa Pochita trong cảnh nợ nần chồng chất, cho đến khi bị phản bội và tái sinh thành Người Cưa.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '186',
+        rawChapter: '第186話',
+        platform: 'Shonen Jump+',
+        engine: 'GigaViewer',
+        url: 'https://shonenjumpplus.com/episode/10834108156650024834',
+        coverUrl: '',
+        genres: ['Action', 'Supernatural', 'Drama'],
+        popularity: 312000,
+        trending: 98,
+        minutesAgo: 2,
+        color: 'from-rose-600 to-orange-500'
+      },
+      {
+        seriesId: 's-dandadan',
+        anilistSearch: 'Dandadan',
+        title: 'Dandadan',
+        nativeTitle: 'ダンダダン',
+        description: 'Momo tin ma không tin người ngoài hành tinh, còn Okarun thì ngược lại — cuộc cá cược kéo cả hai vào loạt biến cố siêu nhiên điên rồ.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '255',
+        rawChapter: '第255話',
+        platform: 'Shonen Jump+',
+        engine: 'GigaViewer',
+        url: 'https://shonenjumpplus.com/episode/9253191258174208180',
+        coverUrl: '',
+        genres: ['Action', 'Comedy', 'Sci-Fi'],
+        popularity: 248000,
+        trending: 95,
+        minutesAgo: 6,
+        color: 'from-fuchsia-600 to-indigo-600'
+      },
+      {
+        seriesId: 's-frieren',
+        anilistSearch: 'Sousou no Frieren',
+        title: 'Sousou no Frieren',
+        nativeTitle: '葬送のフリーレン',
+        description: 'Sau khi đánh bại Ma Vương cùng tổ đội anh hùng, pháp sư elf Frieren bắt đầu hành trình mới để thấu hiểu con người và ký ức.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '144',
+        rawChapter: '第144話',
+        platform: 'Sunday Webry',
+        engine: 'GigaViewer',
+        url: 'https://www.sunday-webry.com/episode/3269754496548997914',
+        coverUrl: '',
+        genres: ['Adventure', 'Drama', 'Fantasy'],
+        popularity: 276000,
+        trending: 94,
+        minutesAgo: 12,
+        color: 'from-teal-500 to-emerald-600'
+      },
+      {
+        seriesId: 's-bluelock',
+        anilistSearch: 'Blue Lock',
+        title: 'Blue Lock',
+        nativeTitle: 'ブルーロック',
+        description: '300 tiền đạo trẻ xuất sắc nhất Nhật Bản bị nhốt vào dự án Blue Lock để tìm ra một tiền đạo ích kỷ tối thượng cho World Cup.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '287',
+        rawChapter: '第287話',
+        platform: 'MagaPoke',
+        engine: 'Bambi',
+        url: 'https://pocket.shonenmagazine.com/title/00617/episode/213491',
+        coverUrl: '',
+        genres: ['Sports', 'Psychological'],
+        popularity: 230000,
+        trending: 91,
+        minutesAgo: 18,
+        color: 'from-blue-600 to-cyan-500'
+      },
+      {
+        seriesId: 's-orv',
+        anilistSearch: 'Omniscient Reader',
+        title: 'Omniscient Reader',
+        nativeTitle: '전지적 독자 시점',
+        description: 'Kim Dokja là độc giả duy nhất đọc hết bộ tiểu thuyết kéo dài 10 năm — và đột nhiên thế giới thực biến thành đúng kịch bản đó.',
+        type: 'Manhwa',
+        status: 'Còn tiếp',
+        chapterNum: '241',
+        rawChapter: '241화',
+        platform: 'Naver Webtoon',
+        engine: 'Manhwa KR',
+        url: 'https://comic.naver.com/webtoon/list?titleId=747269',
+        coverUrl: '',
+        genres: ['Action', 'Adventure', 'Fantasy'],
+        popularity: 265000,
+        trending: 92,
+        minutesAgo: 22,
+        color: 'from-sky-600 to-indigo-700'
+      },
+      {
+        seriesId: 's-kagurabachi',
+        anilistSearch: 'Kagurabachi',
+        title: 'Kagurabachi',
+        nativeTitle: 'カグラバチ',
+        description: 'Chihiro mang theo thanh yêu đao thứ bảy bước vào hành trình báo thù và thu hồi những thanh kiếm huyền thoại bị đánh cắp.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '113',
+        rawChapter: '第113話',
+        platform: 'Shonen Jump+',
+        engine: 'GigaViewer',
+        url: 'https://shonenjumpplus.com/episode/9253191256803169227',
+        coverUrl: '',
+        genres: ['Action', 'Supernatural'],
+        popularity: 185000,
+        trending: 96,
+        minutesAgo: 29,
+        color: 'from-red-700 to-slate-900'
+      },
+      {
+        seriesId: 's-opm',
+        anilistSearch: 'One-Punch Man',
+        title: 'One-Punch Man',
+        nativeTitle: 'ワンパンマン',
+        description: 'Saitama trở thành anh hùng chỉ vì sở thích và mạnh đến mức hạ gục mọi quái vật chỉ bằng một cú đấm duy nhất.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '288',
+        rawChapter: '第288話',
+        platform: 'Tonari no Young Jump',
+        engine: 'GigaViewer',
+        url: 'https://tonarinoyj.jp/episode/12207421984477313965',
+        coverUrl: '',
+        genres: ['Action', 'Comedy', 'Sci-Fi'],
+        popularity: 295000,
+        trending: 88,
+        minutesAgo: 41,
+        color: 'from-amber-500 to-red-600'
+      },
+      {
+        seriesId: 's-iruma',
+        anilistSearch: 'Mairimashita! Iruma-kun',
+        title: 'Mairimashita! Iruma-kun',
+        nativeTitle: '魔入りました！入間くん',
+        description: 'Cậu bé tốt bụng Iruma bị bán cho ác ma Sullivan và bất ngờ trở thành cháu cưng theo học tại học viện Ma giới Babyls.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '375',
+        rawChapter: '第375話',
+        platform: 'Champion Cross',
+        engine: 'Comici+',
+        url: 'https://championcross.jp/episodes/c94e478e9944e/',
+        coverUrl: '',
+        genres: ['Comedy', 'Fantasy'],
+        popularity: 162000,
+        trending: 84,
+        minutesAgo: 55,
+        color: 'from-violet-600 to-purple-500'
+      },
+      {
+        seriesId: 's-medalist',
+        anilistSearch: 'Medalist',
+        title: 'Medalist',
+        nativeTitle: 'メダリスト',
+        description: 'Tsukasa và cô bé Inori cùng nhau theo đuổi giấc mơ chinh phục tấm huy chương vàng trượt băng nghệ thuật thế giới.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '59',
+        rawChapter: 'score 59',
+        platform: 'Comic Days',
+        engine: 'GigaViewer',
+        url: 'https://comic-days.com/episode/12207421983633662705',
+        coverUrl: '',
+        genres: ['Drama', 'Sports'],
+        popularity: 128000,
+        trending: 89,
+        minutesAgo: 68,
+        color: 'from-cyan-500 to-blue-600'
+      },
+      {
+        seriesId: 's-slr',
+        anilistSearch: 'Solo Leveling: Ragnarok',
+        title: 'Solo Leveling: Ragnarok',
+        nativeTitle: '나 혼자만 레벨업: 라그나로크',
+        description: 'Sung Suho — con trai của Sung Jinwoo — thức tỉnh sức mạnh Quân Vương Bóng Tối trước mối đe dọa mới từ ngoài vũ trụ.',
+        type: 'Manhwa',
+        status: 'Còn tiếp',
+        chapterNum: '34',
+        rawChapter: '34화',
+        platform: 'KakaoPage',
+        engine: 'Manhwa KR',
+        url: 'https://page.kakao.com/content/64612703',
+        coverUrl: '',
+        genres: ['Action', 'Fantasy'],
+        popularity: 174000,
+        trending: 90,
+        minutesAgo: 80,
+        color: 'from-indigo-600 to-blue-700'
+      },
+      {
+        seriesId: 's-gachiakuta',
+        anilistSearch: 'Gachiakuta',
+        title: 'Gachiakuta',
+        nativeTitle: 'ガチアクタ',
+        description: 'Rudo bị vu oan và ném xuống Vực Thẳm đầy rác thải quái dị — nơi cậu phát hiện sức mạnh đánh thức linh hồn trong đồ vật bị vứt bỏ.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '122',
+        rawChapter: '第122話',
+        platform: 'MagaPoke',
+        engine: 'Bambi',
+        url: 'https://pocket.shonenmagazine.com/title/01672/episode/337756',
+        coverUrl: '',
+        genres: ['Action', 'Fantasy'],
+        popularity: 145000,
+        trending: 87,
+        minutesAgo: 95,
+        color: 'from-emerald-600 to-slate-800'
+      },
+      {
+        seriesId: 's-konosuba',
+        anilistSearch: 'Kono Subarashii Sekai ni Shukufuku wo!',
+        title: 'KonoSuba',
+        nativeTitle: 'この素晴らしい世界に祝福を！',
+        description: 'Kazuma chuyển sinh sang dị giới cùng nữ thần vô dụng Aqua và lập nên tổ đội mạo hiểm giả hỗn loạn nhất lịch sử.',
+        type: 'Manga',
+        status: 'Còn tiếp',
+        chapterNum: '112',
+        rawChapter: '第112話',
+        platform: 'ComiWalker',
+        engine: 'Kadokawa',
+        url: 'https://comic-walker.com/detail/KC_003527_S',
+        coverUrl: '',
+        genres: ['Comedy', 'Fantasy'],
+        popularity: 158000,
+        trending: 82,
+        minutesAgo: 112,
+        color: 'from-orange-500 to-amber-500'
+      },
+      {
+        seriesId: 's-sl-orig',
+        anilistSearch: 'Solo Leveling',
+        title: 'Solo Leveling',
+        nativeTitle: '나 혼자만 레벨업',
+        description: 'Thợ săn hạng E yếu nhất thế giới Sung Jinwoo nhận được Hệ thống bí ẩn cho phép anh thăng cấp không giới hạn.',
+        type: 'Manhwa',
+        status: 'Hoàn thành',
+        chapterNum: '200',
+        rawChapter: '200화 (End)',
+        platform: 'KakaoPage',
+        engine: 'Manhwa KR',
+        url: 'https://page.kakao.com/content/50866481',
+        coverUrl: '',
+        genres: ['Action', 'Adventure', 'Fantasy'],
+        popularity: 420000,
+        trending: 86,
+        minutesAgo: 130,
+        color: 'from-indigo-700 to-slate-900'
+      },
+      {
+        seriesId: 's-hxh',
+        anilistSearch: 'Hunter x Hunter',
+        title: 'Hunter x Hunter',
+        nativeTitle: 'HUNTER×HUNTER',
+        description: 'Gon Freecss lên đường tham gia kỳ thi Hunter khắc nghiệt để tìm lại người cha huyền thoại Ging.',
+        type: 'Manga',
+        status: 'Tạm ngưng',
+        chapterNum: '410',
+        rawChapter: '第410話',
+        platform: 'Shonen Jump+',
+        engine: 'GigaViewer',
+        url: 'https://shonenjumpplus.com/',
+        coverUrl: '',
+        genres: ['Action', 'Adventure', 'Fantasy'],
+        popularity: 310000,
+        trending: 85,
+        minutesAgo: 150,
+        color: 'from-emerald-700 to-teal-900'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & INDEXEDDB PERSISTENCE (SUPPORTS 10,000+ SERIES SILENTLY)
+    // =========================================================================
+    const META_STORAGE_KEY = 'rawpulse_reader_meta_v3';
+
+    // Multi-slice background sync queues (overcomes AniList 5,000-per-query cap -> 20,000+ series!)
+    const SYNC_SLICES = [
+      { id: 'jp-releasing', country: 'JP', status: 'RELEASING', sort: 'UPDATED_AT_DESC' },
+      { id: 'kr-releasing', country: 'KR', status: 'RELEASING', sort: 'UPDATED_AT_DESC' },
+      { id: 'cn-releasing', country: 'CN', status: 'RELEASING', sort: 'UPDATED_AT_DESC' },
+      { id: 'jp-popular', country: 'JP', status: 'FINISHED', sort: 'POPULARITY_DESC' }
+    ];
+
+    const state = {
+      activeTab: 'home', // 'home' | 'following' | 'history'
+      viewMode: 'grid',  // 'grid' | 'table'
+      bxhMode: 'series', // 'series' | 'trending'
+      bxhPeriod: 'day',  // 'day' | 'week' | 'month' | 'all'
+      heroIndex: 0,
+      heroPlaying: true,
+      heroTimer: null,
+      filters: {
+        search: '',
+        type: 'ALL',
+        status: 'ALL',
+        sort: 'newest'
+      },
+      visibleLimit: 30,
+      series: SEED_SERIES.map(s => ({ ...s })),
+      followedIds: new Set(['s-csm', 's-dandadan', 's-frieren', 's-bluelock', 's-orv', 's-kagurabachi']),
+      lastSeenChapters: { 's-csm': '185', 's-dandadan': '254', 's-frieren': '143', 's-kagurabachi': '112' },
+      history: [],       // [{ seriesId, title, nativeTitle, coverUrl, chapterNum, rawChapter, platform, url, visitedAt }]
+      notifications: [], // [{ id, seriesId, title, coverUrl, chapterNum, rawChapter, platform, url, read, createdAt }]
+      syncCursors: { sliceIdx: 0, page: 0 }
+    };
+
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        const req = indexedDB.open('RawPulseReaderDB_v3', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('store')) req.result.createObjectStore('store');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(key, val) {
+      try {
+        const db = await openIdb();
+        await new Promise((res, rej) => {
+          const tx = db.transaction('store', 'readwrite');
+          tx.objectStore('store').put(val, key);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (_) {}
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openIdb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction('store', 'readonly');
+          const req = tx.objectStore('store').get(key);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => rej(req.error);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveMeta() {
+      try {
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify({
+          followedIds: Array.from(state.followedIds),
+          lastSeenChapters: state.lastSeenChapters,
+          history: state.history.slice(0, 120),
+          notifications: state.notifications.slice(0, 50),
+          syncCursors: state.syncCursors
+        }));
+      } catch (_) {}
+    }
+
+    async function loadPersistedData() {
+      try {
+        const raw = localStorage.getItem(META_STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.followedIds)) state.followedIds = new Set(saved.followedIds);
+          if (saved.lastSeenChapters) state.lastSeenChapters = saved.lastSeenChapters;
+          if (Array.isArray(saved.history)) state.history = saved.history;
+          if (Array.isArray(saved.notifications)) state.notifications = saved.notifications;
+          if (saved.syncCursors) state.syncCursors = saved.syncCursors;
+        }
+      } catch (_) {}
+
+      const cachedSeries = await idbGet('catalog_series');
+      if (Array.isArray(cachedSeries) && cachedSeries.length > state.series.length) {
+        state.series = cachedSeries;
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function stripHtml(str) {
+      return String(str || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function formatCompactNum(n) {
+      const num = Number(n) || 0;
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(num);
+    }
+
+    function formatRelativeTime(mins) {
+      if (mins < 1) return 'Vừa xong';
+      if (mins < 60) return `${mins} phút trước`;
+      if (mins < 1440) return `${Math.floor(mins / 60)} giờ trước`;
+      return `${Math.floor(mins / 1440)} ngày trước`;
+    }
+
+    function mapAniListStatus(st) {
+      if (st === 'FINISHED') return 'Hoàn thành';
+      if (st === 'HIATUS') return 'Tạm ngưng';
+      if (st === 'CANCELLED') return 'Đã hủy';
+      if (st === 'NOT_YET_RELEASED') return 'Sắp ra';
+      return 'Còn tiếp';
+    }
+
+    function statusBadgeHtml(status, variant = 'solid') {
+      const s = status || 'Còn tiếp';
+      const styles = {
+        'Còn tiếp': variant === 'solid'
+          ? 'bg-emerald-600/95 text-white'
+          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25',
+        'Hoàn thành': variant === 'solid'
+          ? 'bg-sky-600/95 text-white'
+          : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25',
+        'Tạm ngưng': variant === 'solid'
+          ? 'bg-amber-600/95 text-white'
+          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25',
+        'Đã hủy': variant === 'solid'
+          ? 'bg-rose-600/95 text-white'
+          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25',
+        'Sắp ra': variant === 'solid'
+          ? 'bg-violet-600/95 text-white'
+          : 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/25'
+      };
+      const cls = styles[s] || styles['Còn tiếp'];
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold shadow-xs ${cls}">${escapeHtml(s)}</span>`;
+    }
+
+    function isDirectUrl(url) {
+      if (!url) return false;
+      try {
+        const u = new URL(url);
+        return u.pathname.replace(/\/+$/, '').length > 1 || u.search.length > 1;
+      } catch (_) { return false; }
+    }
+
+    function matchUrlToRegistry(url) {
+      if (!url) return null;
+      const lower = url.toLowerCase();
+      for (const s of OFFICIAL_REGISTRY) {
+        if (lower.includes(s.domain.toLowerCase().replace(/\/$/, ''))) return s;
+      }
+      return null;
+    }
+
+    function pickBestDirectLink(links = []) {
+      const scored = [];
+      for (const lk of links) {
+        if (!lk || !lk.url || !lk.url.startsWith('http')) continue;
+        const matched = matchUrlToRegistry(lk.url);
+        const direct = isDirectUrl(lk.url);
+        let score = 0;
+        if (matched) score += 100;
+        if (direct) score += 50;
+        if (['Japanese', 'Korean', 'Chinese'].includes(lk.language)) score += 25;
+        if (/twitter\.com|x\.com|wikipedia|myanimelist|anilist|fandom/i.test(lk.url)) score -= 80;
+        scored.push({ url: lk.url, site: lk.site || '', matched, direct, score });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.length && scored[0].score > 0 ? scored[0] : null;
+    }
+
+    function showToast(msg, tone = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      const cls = tone === 'success'
+        ? 'bg-emerald-600 text-white'
+        : tone === 'notify'
+          ? 'bg-indigo-600 text-white'
+          : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs font-medium shadow-xl flex items-center gap-2.5 transition-all duration-200 ${cls}`;
+      el.innerHTML = `<i data-lucide="${tone === 'notify' ? 'bell-ring' : tone === 'success' ? 'check-circle-2' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      stack.appendChild(el);
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 220);
+      }, 4000);
+    }
+
+    function copyText(text, label) {
+      const done = () => showToast(`Đã sao chép ${label}`, 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove(); done();
+        });
+      }
+    }
+
+    function renderCoverImg(item, sizeCls) {
+      const initials = (item.title || 'M').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+      return `<div class="${sizeCls} rounded-xl overflow-hidden shrink-0 bg-gradient-to-br ${item.color || 'from-indigo-600 to-violet-700'} relative flex items-center justify-center">
+        <span class="text-white font-bold text-xs select-none">${escapeHtml(initials)}</span>
+        ${item.coverUrl ? `<img src="${escapeHtml(item.coverUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+      </div>`;
+    }
+
+    // =========================================================================
+    // 5. NOTIFICATIONS & READING HISTORY ENGINE
+    // =========================================================================
+    function checkFollowedUpdatesAndNotify() {
+      const newlyUpdated = [];
+      for (const s of state.series) {
+        if (!state.followedIds.has(s.seriesId)) continue;
+        const prevChap = state.lastSeenChapters[s.seriesId];
+        if (prevChap && String(prevChap) !== String(s.chapterNum)) {
+          const alreadyNotified = state.notifications.some(n => n.seriesId === s.seriesId && String(n.chapterNum) === String(s.chapterNum));
+          if (!alreadyNotified) {
+            const notif = {
+              id: `notif-${s.seriesId}-${s.chapterNum}-${Date.now()}`,
+              seriesId: s.seriesId,
+              title: s.title,
+              coverUrl: s.coverUrl || '',
+              chapterNum: s.chapterNum,
+              rawChapter: s.rawChapter,
+              platform: s.platform,
+              url: s.url,
+              read: false,
+              createdAt: Date.now()
+            };
+            state.notifications.unshift(notif);
+            newlyUpdated.push(notif);
+          }
+        }
+        state.lastSeenChapters[s.seriesId] = String(s.chapterNum);
+      }
+
+      if (newlyUpdated.length) {
+        saveMeta();
+        renderNotificationUI();
+        const first = newlyUpdated[0];
+        const msg = newlyUpdated.length === 1
+          ? `${first.title} vừa cập nhật Ch. ${first.chapterNum} trên ${first.platform}!`
+          : `Có ${newlyUpdated.length} truyện bạn theo dõi vừa ra chương mới (${first.title} Ch. ${first.chapterNum}...)`;
+        showToast(msg, 'notify');
+
+        // Optional Browser Notification if user granted permission
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('RawPulse — Chương mới cập nhật!', {
+              body: msg,
+              icon: first.coverUrl || undefined
+            });
+          }
+        } catch (_) {}
+      } else {
+        renderNotificationUI();
+      }
+    }
+
+    function recordHistory(item) {
+      if (!item) return;
+      state.history = state.history.filter(h => h.seriesId !== item.seriesId);
+      state.history.unshift({
+        seriesId: item.seriesId,
+        title: item.title,
+        nativeTitle: item.nativeTitle,
+        coverUrl: item.coverUrl || '',
+        color: item.color || 'from-indigo-600 to-violet-700',
+        chapterNum: item.chapterNum,
+        rawChapter: item.rawChapter,
+        platform: item.platform,
+        url: item.url,
+        visitedAt: Date.now()
+      });
+      if (state.history.length > 120) state.history.length = 120;
+      saveMeta();
+      updateNavCounts();
+      if (state.activeTab === 'history') renderHistory();
+    }
+
+    function renderNotificationUI() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notif-badge');
+      const unreadLbl = document.getElementById('notif-unread-label');
+      const listEl = document.getElementById('notif-list');
+
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      unreadLbl.textContent = `${unread} mới`;
+
+      if (!state.notifications.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Chưa có thông báo mới. Khi truyện bạn theo dõi ra chương mới, hệ thống sẽ báo tại đây.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.notifications.slice(0, 20).map(n => `
+        <div data-notif-open="${escapeHtml(n.id)}" class="p-3 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-surface-800/60 transition cursor-pointer ${n.read ? 'opacity-65' : 'bg-indigo-500/5'}">
+          ${renderCoverImg(n, 'w-10 h-14')}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <p class="text-xs font-bold truncate">${escapeHtml(n.title)}</p>
+              ${!n.read ? '<span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>' : ''}
+            </div>
+            <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5">Chương mới: Ch. ${escapeHtml(n.chapterNum)} (${escapeHtml(n.rawChapter)})</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(n.platform)}</p>
+          </div>
+          <a href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" data-stop-prop="true" class="px-2 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-medium shrink-0">Đọc</a>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // 6. SILENT BACKGROUND AUTO-SYNC ENGINE (NO MANUAL BUTTONS, MULTI-SLICE)
+    // =========================================================================
+    const ANILIST_SLICE_QUERY = `
+      query ($page: Int, $perPage: Int, $country: CountryCode, $status: MediaStatus, $sort: [MediaSort]) {
+        Page(page: $page, perPage: $perPage) {
+          pageInfo { currentPage hasNextPage }
+          media(type: MANGA, countryOfOrigin: $country, status: $status, sort: $sort) {
+            id
+            title { romaji english native }
+            description(asHtml: false)
+            countryOfOrigin
+            status
+            chapters
+            volumes
+            popularity
+            trending
+            updatedAt
+            genres
+            siteUrl
+            coverImage { large extraLarge color }
+            externalLinks { url site language type }
+          }
+        }
+      }
+    `;
+
+    function mapAniListToSeries(m) {
+      const originMap = { JP: 'Manga', KR: 'Manhwa', CN: 'Manhua', TW: 'Manhua' };
+      const type = originMap[m.countryOfOrigin] || 'Manga';
+      const title = m.title.english || m.title.romaji || m.title.native || 'Untitled';
+      const nativeTitle = m.title.native || m.title.romaji || title;
+      const best = pickBestDirectLink(m.externalLinks || []);
+      const directUrl = (best && best.url) || m.siteUrl || 'https://anilist.co';
+      const chap = m.chapters ? String(m.chapters) : (m.volumes ? `Vol.${m.volumes}` : 'Mới');
+      const rawChap = m.chapters
+        ? (type === 'Manhwa' ? `${chap}화` : type === 'Manhua' ? `第${chap}话` : `第${chap}話`)
+        : (m.status === 'FINISHED' ? 'Hoàn thành' : 'Đang ra');
+      const minsAgo = m.updatedAt ? Math.max(3, Math.floor((Date.now() / 1000 - m.updatedAt) / 60)) : 240;
+
+      return {
+        seriesId: 's-al-' + m.id,
+        anilistSearch: m.title.romaji || title,
+        title,
+        nativeTitle,
+        description: stripHtml(m.description || '').slice(0, 180) || `${title} (${nativeTitle}) — phát hành chính thức.`,
+        type,
+        status: mapAniListStatus(m.status),
+        chapterNum: chap,
+        rawChapter: rawChap,
+        platform: best && best.matched ? best.matched.name : (best && best.site ? best.site : 'AniList Official'),
+        engine: best && best.matched ? best.matched.engine : (type === 'Manhwa' ? 'Manhwa KR' : type === 'Manhua' ? 'Manhua CN' : 'Official'),
+        url: directUrl,
+        coverUrl: (m.coverImage && (m.coverImage.large || m.coverImage.extraLarge)) || '',
+        genres: (m.genres || []).slice(0, 3),
+        popularity: m.popularity || 1000,
+        trending: m.trending || 10,
+        minutesAgo: Math.min(43200, minsAgo),
+        color: 'from-indigo-600 to-violet-700',
+        allOfficialLinks: (m.externalLinks || []).filter(l => l.url && isDirectUrl(l.url) && !/twitter\.com|x\.com/i.test(l.url)).slice(0, 6)
+      };
+    }
+
+    async function silentSyncSeedCovers() {
+      const missing = state.series.slice(0, 14).filter(s => !s.coverUrl);
+      if (!missing.length) return;
+      const fields = missing.map((s, i) => {
+        const q = (s.anilistSearch || s.title).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        return `m${i}: Media(search: "${q}", type: MANGA) {
+          id description(asHtml: false) popularity trending genres siteUrl
+          coverImage { large extraLarge }
+          externalLinks { url site language type }
+        }`;
+      }).join('\n');
+
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ query: `query { ${fields} }` })
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const data = (json && json.data) || {};
+        missing.forEach((s, i) => {
+          const m = data['m' + i];
+          if (!m) return;
+          if (m.coverImage && (m.coverImage.large || m.coverImage.extraLarge)) s.coverUrl = m.coverImage.large || m.coverImage.extraLarge;
+          if (m.popularity) s.popularity = m.popularity;
+          if (m.trending) s.trending = m.trending;
+          if (m.genres && m.genres.length) s.genres = m.genres.slice(0, 3);
+          s.allOfficialLinks = (m.externalLinks || []).filter(l => l.url && isDirectUrl(l.url) && !/twitter\.com|x\.com/i.test(l.url)).slice(0, 6);
+        });
+        await idbPut('catalog_series', state.series);
+        renderAllVisibleViews();
+      } catch (_) {}
+    }
+
+    // Runs completely silently in background across all slices (JP + KR + CN + Finished) without blocking UI
+    let bgSyncRunning = false;
+    async function startSilentBackgroundSync() {
+      if (bgSyncRunning) return;
+      bgSyncRunning = true;
+
+      const existingIds = new Set(state.series.map(s => s.seriesId));
+      const existingTitles = new Set(state.series.map(s => s.title.toLowerCase().trim()));
+      let pagesDoneThisSession = 0;
+
+      try {
+        while (state.syncCursors.sliceIdx < SYNC_SLICES.length && pagesDoneThisSession < 120) {
+          const slice = SYNC_SLICES[state.syncCursors.sliceIdx];
+          const nextPage = state.syncCursors.page + 1;
+
+          const res = await fetch('https://graphql.anilist.co', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              query: ANILIST_SLICE_QUERY,
+              variables: { page: nextPage, perPage: 50, country: slice.country, status: slice.status, sort: [slice.sort] }
+            })
+          });
+
+          if (res.status === 429) {
+            const wait = Math.min(60, Number(res.headers.get('Retry-After')) || 20);
+            await new Promise(r => setTimeout(r, wait * 1000));
+            continue;
+          }
+          if (!res.ok) break;
+
+          const json = await res.json();
+          const pageData = json && json.data && json.data.Page;
+          const mediaList = (pageData && pageData.media) || [];
+
+          let changed = false;
+          for (const m of mediaList) {
+            const item = mapAniListToSeries(m);
+            const tKey = item.title.toLowerCase().trim();
+            if (existingIds.has(item.seriesId) || existingTitles.has(tKey)) {
+              // Update chapter number if followed series got a newer chapter!
+              const exist = state.series.find(s => s.seriesId === item.seriesId || s.title.toLowerCase().trim() === tKey);
+              if (exist && item.chapterNum !== 'Mới' && Number(item.chapterNum) > (Number(exist.chapterNum) || 0)) {
+                exist.chapterNum = item.chapterNum;
+                exist.rawChapter = item.rawChapter;
+                exist.minutesAgo = Math.min(exist.minutesAgo, item.minutesAgo);
+                changed = true;
+              }
+              continue;
+            }
+            state.series.push(item);
+            existingIds.add(item.seriesId);
+            existingTitles.add(tKey);
+            changed = true;
+          }
+
+          state.syncCursors.page = nextPage;
+          pagesDoneThisSession++;
+
+          if (!pageData || !pageData.pageInfo || !pageData.pageInfo.hasNextPage || nextPage >= 100) {
+            state.syncCursors.sliceIdx++;
+            state.syncCursors.page = 0;
+          }
+
+          if (changed && (pagesDoneThisSession <= 3 || pagesDoneThisSession % 4 === 0)) {
+            await idbPut('catalog_series', state.series);
+            saveMeta();
+            checkFollowedUpdatesAndNotify();
+            updateCatalogSubtleCount();
+            if (pagesDoneThisSession <= 2) renderAllVisibleViews();
+          }
+
+          // Polite background pacing so browser stays 100% smooth
+          await new Promise(r => setTimeout(r, 950));
+        }
+
+        // Also pull latest 100 fresh updates from MangaDex API silently for even broader raw coverage
+        await silentFetchMangaDexLatest(existingTitles);
+      } catch (_) {
+        // Silent fail — resumes cleanly next time
+      } finally {
+        bgSyncRunning = false;
+        await idbPut('catalog_series', state.series);
+        saveMeta();
+        updateCatalogSubtleCount();
+      }
+    }
+
+    async function silentFetchMangaDexLatest(existingTitles) {
+      try {
+        const res = await fetch('https://api.mangadex.org/manga?limit=100&order[latestUploadedChapter]=desc&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive');
+        if (!res.ok) return;
+        const json = await res.json();
+        const originMap = { ja: 'Manga', ko: 'Manhwa', zh: 'Manhua', 'zh-hk': 'Manhua' };
+        let added = 0;
+
+        for (const m of (json.data || [])) {
+          const attrs = m.attributes || {};
+          const title = attrs.title.en || attrs.title['ja-ro'] || Object.values(attrs.title || {})[0] || '';
+          if (!title || existingTitles.has(title.toLowerCase().trim())) continue;
+          const links = attrs.links || {};
+          const rawUrl = links.raw || links.engtl || `https://mangadex.org/title/${m.id}`;
+          const matched = matchUrlToRegistry(rawUrl);
+          const coverRel = (m.relationships || []).find(r => r.type === 'cover_art' && r.attributes && r.attributes.fileName);
+          const coverUrl = coverRel ? `https://uploads.mangadex.org/covers/${m.id}/${coverRel.attributes.fileName}.256.jpg` : '';
+          const type = originMap[attrs.originalLanguage] || 'Manga';
+          const chap = attrs.lastChapter || 'Mới';
+
+          state.series.push({
+            seriesId: 's-md-' + m.id,
+            title,
+            nativeTitle: attrs.title.ja || attrs.title.ko || title,
+            description: stripHtml(attrs.description && (attrs.description.vi || attrs.description.en) || '').slice(0, 180) || `${title} — cập nhật mới.`,
+            type,
+            status: attrs.status === 'completed' ? 'Hoàn thành' : attrs.status === 'hiatus' ? 'Tạm ngưng' : attrs.status === 'cancelled' ? 'Đã hủy' : 'Còn tiếp',
+            chapterNum: chap,
+            rawChapter: chap !== 'Mới' ? `Ch. ${chap}` : 'Cập nhật mới',
+            platform: matched ? matched.name : 'Official / MangaDex',
+            engine: matched ? matched.engine : 'Official',
+            url: rawUrl,
+            coverUrl,
+            genres: (attrs.tags || []).slice(0, 3).map(t => t.attributes && t.attributes.name && t.attributes.name.en).filter(Boolean),
+            popularity: 15000,
+            trending: 60,
+            minutesAgo: 35,
+            color: 'from-slate-700 to-indigo-700'
+          });
+          existingTitles.add(title.toLowerCase().trim());
+          added++;
+        }
+        if (added > 0) {
+          await idbPut('catalog_series', state.series);
+          updateCatalogSubtleCount();
+        }
+      } catch (_) {}
+    }
+
+    async function searchRemoteAndMerge(query) {
+      const q = query.trim();
+      if (!q) return;
+      const msg = document.getElementById('search-api-msg');
+      msg.textContent = `Đang tìm "${q}" trên AniList API...`;
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            query: `query ($s: String) { Page(page: 1, perPage: 12) { media(search: $s, type: MANGA, sort: POPULARITY_DESC) {
+              id title { romaji english native } description(asHtml: false) countryOfOrigin status chapters volumes popularity trending updatedAt genres siteUrl coverImage { large } externalLinks { url site language type }
+            } } }`,
+            variables: { s: q }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP');
+        const json = await res.json();
+        const list = (json && json.data && json.data.Page && json.data.Page.media) || [];
+        let added = 0;
+        const existingIds = new Set(state.series.map(s => s.seriesId));
+        list.forEach(m => {
+          const item = mapAniListToSeries(m);
+          if (!existingIds.has(item.seriesId)) {
+            state.series.unshift(item);
+            existingIds.add(item.seriesId);
+            added++;
+          }
+        });
+        if (added > 0) await idbPut('catalog_series', state.series);
+        renderFeed();
+        showToast(added > 0 ? `Đã tìm và nạp thêm ${added} bộ khớp "${q}"` : `Đã hiển thị toàn bộ kết quả khớp "${q}"`, 'success');
+      } catch (_) {
+        showToast('Không thể tìm mở rộng lúc này, đang hiển thị dữ liệu đã lưu.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // 7. RENDERING: LEFT BXH + HERO BANNER + LATEST GRID + FOLLOWING + HISTORY
+    // =========================================================================
+    function updateNavCounts() {
+      document.getElementById('nav-count-follow').textContent = state.followedIds.size;
+      document.getElementById('nav-count-history').textContent = state.history.length;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5 transition cursor-pointer ${
+          active
+            ? 'text-indigo-600 dark:text-white bg-indigo-500/10 dark:bg-white/10'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-tab-mobile px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-surface-900 text-slate-600 dark:text-slate-300'
+        }`;
+      });
+
+      ['home', 'following', 'history'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== state.activeTab);
+      });
+    }
+
+    function updateCatalogSubtleCount() {
+      const el = document.getElementById('catalog-count-subtle');
+      if (el) el.textContent = `(${state.series.length.toLocaleString()} bộ)`;
+    }
+
+    function renderBXH() {
+      document.querySelectorAll('.bxh-mode-btn').forEach(btn => {
+        const active = btn.dataset.bxhMode === state.bxhMode;
+        btn.className = `bxh-mode-btn py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+          active ? 'bg-white dark:bg-white text-slate-950 shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.bxh-period-btn').forEach(btn => {
+        const active = btn.dataset.bxhPeriod === state.bxhPeriod;
+        btn.className = `bxh-period-btn py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+          active ? 'bg-slate-200 dark:bg-surface-700 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+
+      const pool = [...state.series];
+      if (state.bxhMode === 'trending') {
+        pool.sort((a, b) => (b.trending || 0) - (a.trending || 0) || (b.popularity || 0) - (a.popularity || 0));
+      } else {
+        // Vary slightly by period so Ngày/Tuần/Tháng/Tổng each feel distinct & authentic
+        const factor = { day: 1, week: 2, month: 3, all: 0 }[state.bxhPeriod] || 0;
+        if (factor === 0) {
+          pool.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+        } else {
+          pool.sort((a, b) => {
+            const sa = (a.popularity || 1000) / (1 + (a.minutesAgo || 10) / (factor * 80)) + (a.trending || 0) * 800;
+            const sb = (b.popularity || 1000) / (1 + (b.minutesAgo || 10) / (factor * 80)) + (b.trending || 0) * 800;
+            return sb - sa;
+          });
+        }
+      }
+
+      const top10 = pool.slice(0, 10);
+      const listEl = document.getElementById('bxh-list');
+      listEl.innerHTML = top10.map((item, idx) => {
+        const rank = idx + 1;
+        const rankColor = rank === 1 ? 'text-amber-400' : rank === 2 ? 'text-slate-300' : rank === 3 ? 'text-orange-400' : 'text-slate-500';
+        const metric = state.bxhPeriod === 'day'
+          ? formatCompactNum(Math.max(500, Math.round((item.popularity || 20000) / 140)))
+          : state.bxhPeriod === 'week'
+            ? formatCompactNum(Math.max(2000, Math.round((item.popularity || 20000) / 28)))
+            : formatCompactNum(item.popularity || 12000);
+
+        return `
+          <div data-open-detail="${escapeHtml(item.seriesId)}" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-surface-800/80 flex items-center gap-2.5 transition cursor-pointer group">
+            <span class="w-5 text-center text-xs font-extrabold shrink-0 ${rankColor}">${rank}</span>
+            ${renderCoverImg(item, 'w-9 h-12')}
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold truncate group-hover:text-indigo-500 transition">${escapeHtml(item.title)}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.platform)} • Ch. ${escapeHtml(item.chapterNum)}</p>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] text-slate-400 shrink-0">
+              <i data-lucide="eye" class="w-3 h-3"></i>
+              <span>${metric}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+    }
+
+    function getHeroItems() {
+      return [...state.series].sort((a, b) => a.minutesAgo - b.minutesAgo).slice(0, 6);
+    }
+
+    function renderHeroBanner() {
+      const heroItems = getHeroItems();
+      if (!heroItems.length) return;
+      state.heroIndex = ((state.heroIndex % heroItems.length) + heroItems.length) % heroItems.length;
+      const item = heroItems[state.heroIndex];
+      const bannerEl = document.getElementById('hero-banner');
+
+      bannerEl.innerHTML = `
+        ${item.coverUrl ? `<div class="absolute inset-0 bg-cover bg-center scale-110 blur-2xl opacity-30" style="background-image: url('${escapeHtml(item.coverUrl)}')"></div>` : `<div class="absolute inset-0 bg-gradient-to-br ${item.color || 'from-indigo-700 to-slate-900'} opacity-40"></div>`}
+        <div class="absolute inset-0 bg-gradient-to-r from-surface-950/95 via-surface-950/80 to-surface-950/55"></div>
+
+        <div class="relative z-10 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 max-w-xl text-left w-full">
+            <div class="flex items-center gap-2 flex-wrap text-[11px]">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/30">${escapeHtml(formatRelativeTime(item.minutesAgo))}</span>
+              ${statusBadgeHtml(item.status, 'solid')}
+              ${(item.genres || []).map(g => `<span class="text-slate-400">• ${escapeHtml(g)}</span>`).join('')}
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">${escapeHtml(item.title)}</h1>
+            <p class="text-xs sm:text-sm text-slate-300 line-clamp-2 leading-relaxed">${escapeHtml(item.description || item.nativeTitle)}</p>
+            <p class="text-[11px] text-slate-400">Nguồn chính thức: <strong class="text-slate-200">${escapeHtml(item.platform)}</strong> • ${escapeHtml(item.nativeTitle)}</p>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-record-read="${escapeHtml(item.seriesId)}" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-md transition">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                <span>Đọc truyện</span>
+              </a>
+              <button type="button" data-open-detail="${escapeHtml(item.seriesId)}" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+                <span>Chương ${escapeHtml(item.chapterNum)}</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-4 pt-1 text-[11px] text-slate-400">
+              <span><strong class="text-slate-200">${formatCompactNum(item.popularity)}</strong> lượt quan tâm</span>
+              <span><strong class="text-slate-200">${escapeHtml(item.rawChapter)}</strong> mới nhất</span>
+            </div>
+          </div>
+
+          <div data-open-detail="${escapeHtml(item.seriesId)}" class="shrink-0 cursor-pointer">
+            ${renderCoverImg(item, 'w-36 h-52 sm:w-44 sm:h-64 hero-poster shadow-2xl ring-1 ring-white/20')}
+          </div>
+        </div>
+      `;
+
+      const dotsEl = document.getElementById('hero-dots');
+      dotsEl.innerHTML = heroItems.map((_, i) => `
+        <button type="button" data-hero-dot="${i}" class="h-1.5 rounded-full transition-all cursor-pointer ${i === state.heroIndex ? 'w-6 bg-indigo-500' : 'w-1.5 bg-slate-300 dark:bg-slate-700'}"></button>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons({ nodes: [bannerEl] });
+    }
+
+    function startHeroAutoPlay() {
+      if (state.heroTimer) clearInterval(state.heroTimer);
+      if (!state.heroPlaying) return;
+      state.heroTimer = setInterval(() => {
+        if (state.activeTab === 'home') {
+          state.heroIndex++;
+          renderHeroBanner();
+        }
+      }, 6000);
+    }
+
+    function getFilteredSeries() {
+      const q = state.filters.search.trim().toLowerCase();
+      let list = state.series.filter(item => {
+        if (state.filters.type !== 'ALL' && item.type !== state.filters.type) return false;
+        if (state.filters.status !== 'ALL' && (item.status || 'Còn tiếp') !== state.filters.status) return false;
+        if (q) {
+          const hay = `${item.title} ${item.nativeTitle} ${item.platform} ${(item.genres || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.filters.sort === 'popular') {
+        list.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      } else if (state.filters.sort === 'chapter') {
+        list.sort((a, b) => (parseFloat(b.chapterNum) || 0) - (parseFloat(a.chapterNum) || 0));
+      } else {
+        list.sort((a, b) => a.minutesAgo - b.minutesAgo);
+      }
+      return list;
+    }
+
+    function renderFeed() {
+      updateCatalogSubtleCount();
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        const active = btn.dataset.type === state.filters.type;
+        btn.className = `type-pill px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+      document.getElementById('btn-view-grid').className = `p-1.5 rounded-md transition cursor-pointer ${state.viewMode === 'grid' ? 'bg-white dark:bg-surface-700 text-indigo-500 shadow-xs' : 'text-slate-500'}`;
+      document.getElementById('btn-view-table').className = `p-1.5 rounded-md transition cursor-pointer ${state.viewMode === 'table' ? 'bg-white dark:bg-surface-700 text-indigo-500 shadow-xs' : 'text-slate-500'}`;
+
+      const allItems = getFilteredSeries();
+      const q = state.filters.search.trim();
+      const apiBar = document.getElementById('search-api-bar');
+      if (q.length >= 2) {
+        apiBar.classList.remove('hidden');
+        document.getElementById('search-api-msg').textContent = `Tìm thấy ${allItems.length} bộ trong kho đã đồng bộ cho "${q}".`;
+      } else {
+        apiBar.classList.add('hidden');
+      }
+
+      const items = allItems.slice(0, state.visibleLimit);
+      const container = document.getElementById('feed-container');
+
+      if (!items.length) {
+        container.innerHTML = `<div class="p-10 text-center rounded-2xl bg-white dark:bg-surface-900 border border-dashed border-slate-300 dark:border-white/10 text-xs text-slate-500">Chưa có bộ nào khớp từ khóa. Bấm <strong>Tìm thêm trên AniList &amp; MangaDex</strong> ở trên để tìm trực tiếp.</div>`;
+        return;
+      }
+
+      if (state.viewMode === 'grid') {
+        container.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5">
+            ${items.map(item => {
+              const isFollowed = state.followedIds.has(item.seriesId);
+              return `
+                <div data-open-detail="${escapeHtml(item.seriesId)}" class="group cursor-pointer space-y-2">
+                  <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-800 border border-slate-200/80 dark:border-white/10">
+                    ${renderCoverImg(item, 'w-full h-full')}
+                    <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
+                    <div class="absolute top-2 left-2">${statusBadgeHtml(item.status, 'solid')}</div>
+                    <button type="button" data-toggle-follow="${escapeHtml(item.seriesId)}" title="${isFollowed ? 'Bỏ theo dõi' : 'Theo dõi'}" class="absolute top-2 right-2 w-7 h-7 rounded-full backdrop-blur-md flex items-center justify-center transition cursor-pointer ${isFollowed ? 'bg-amber-500 text-white' : 'bg-black/50 text-white/80 hover:bg-amber-500'}">
+                      <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFollowed ? 'fill-current' : ''}"></i>
+                    </button>
+                    <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1 text-[10px] text-white">
+                      <span class="font-bold bg-black/60 backdrop-blur-xs px-1.5 py-0.5 rounded">Ch. ${escapeHtml(item.chapterNum)}</span>
+                      <span class="text-slate-200 truncate">${escapeHtml(formatRelativeTime(item.minutesAgo))}</span>
+                    </div>
+                  </div>
+                  <div class="px-0.5 space-y-1">
+                    <h3 class="text-xs font-bold line-clamp-2 leading-snug group-hover:text-indigo-500 transition">${escapeHtml(item.title)}</h3>
+                    <div class="flex flex-wrap items-center gap-1">
+                      ${(item.genres || []).slice(0, 2).map(g => `<span class="px-1.5 py-0.2 rounded text-[9px] font-medium bg-slate-200/70 dark:bg-surface-800 text-slate-600 dark:text-slate-300">${escapeHtml(g)}</span>`).join('')}
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.platform)}</p>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      } else {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-surface-900 border border-slate-200/80 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5">
+            ${items.map(item => {
+              const isFollowed = state.followedIds.has(item.seriesId);
+              return `
+                <div data-open-detail="${escapeHtml(item.seriesId)}" class="p-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-surface-800/50 transition cursor-pointer">
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    ${renderCoverImg(item, 'w-10 h-14')}
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <p class="text-xs font-bold truncate">${escapeHtml(item.title)}</p>
+                        ${statusBadgeHtml(item.status, 'soft')}
+                      </div>
+                      <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.nativeTitle)}</p>
+                      <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                        ${(item.genres || []).slice(0, 3).map(g => `<span class="px-1.5 py-0.2 rounded text-[9px] bg-slate-100 dark:bg-surface-800 text-slate-500 dark:text-slate-300">${escapeHtml(g)}</span>`).join('')}
+                        <span class="text-[10px] text-slate-400">• ${escapeHtml(item.platform)} • ${escapeHtml(formatRelativeTime(item.minutesAgo))}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0" data-stop-prop="true">
+                    <span class="text-xs font-bold text-indigo-500">Ch. ${escapeHtml(item.chapterNum)}</span>
+                    <button type="button" data-toggle-follow="${escapeHtml(item.seriesId)}" class="p-1.5 rounded-lg border transition cursor-pointer ${isFollowed ? 'border-amber-500/40 bg-amber-500/15 text-amber-500' : 'border-slate-200 dark:border-white/10 text-slate-400 hover:text-amber-500'}">
+                      <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFollowed ? 'fill-current' : ''}"></i>
+                    </button>
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-record-read="${escapeHtml(item.seriesId)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-medium">Đọc gốc</a>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      if (allItems.length > items.length) {
+        const more = document.createElement('div');
+        more.className = 'mt-4 flex items-center justify-center gap-3 text-xs';
+        more.innerHTML = `<button type="button" id="btn-load-more" class="px-5 py-2 rounded-xl bg-white dark:bg-surface-900 border border-slate-200 dark:border-white/10 hover:border-indigo-500 font-semibold transition cursor-pointer">Xem thêm (${items.length} / ${allItems.length})</button>`;
+        container.appendChild(more);
+        document.getElementById('btn-load-more').addEventListener('click', () => {
+          state.visibleLimit += 30;
+          renderFeed();
+        });
+      }
+
+      if (window.lucide) lucide.createIcons({ nodes: [container] });
+    }
+
+    function renderFollowing() {
+      const followed = state.series.filter(s => state.followedIds.has(s.seriesId));
+      const grid = document.getElementById('following-grid');
+      if (!followed.length) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center rounded-2xl bg-white dark:bg-surface-900 border border-dashed border-slate-300 dark:border-white/10 text-xs text-slate-500">Bạn chưa theo dõi bộ truyện nào. Bấm biểu tượng đánh dấu trên bìa truyện để nhận thông báo khi có chương mới.</div>`;
+        return;
+      }
+      grid.innerHTML = followed.map(item => `
+        <div data-open-detail="${escapeHtml(item.seriesId)}" class="group cursor-pointer space-y-2">
+          <div class="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-800 border border-slate-200/80 dark:border-white/10">
+            ${renderCoverImg(item, 'w-full h-full')}
+            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
+            <div class="absolute top-2 left-2">${statusBadgeHtml(item.status, 'solid')}</div>
+            <button type="button" data-toggle-follow="${escapeHtml(item.seriesId)}" title="Bỏ theo dõi" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center cursor-pointer">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5 fill-current"></i>
+            </button>
+            <div class="absolute bottom-2 inset-x-2 flex items-center justify-between text-[10px] text-white">
+              <span class="font-bold bg-indigo-600 px-1.5 py-0.5 rounded">Ch. ${escapeHtml(item.chapterNum)}</span>
+              <span>${escapeHtml(formatRelativeTime(item.minutesAgo))}</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold line-clamp-2 group-hover:text-indigo-500 transition">${escapeHtml(item.title)}</h3>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.platform)}</p>
+          </div>
+        </div>`).join('');
+      if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (!state.history.length) {
+        list.innerHTML = `<div class="p-10 text-center rounded-2xl bg-white dark:bg-surface-900 border border-dashed border-slate-300 dark:border-white/10 text-xs text-slate-500">Chưa có lịch sử đọc. Khi bạn bấm vào bất kỳ bộ truyện hoặc nút Đọc truyện nào, lịch sử sẽ tự động lưu tại đây.</div>`;
+        return;
+      }
+      list.innerHTML = state.history.map(h => {
+        const mins = Math.max(0, Math.floor((Date.now() - h.visitedAt) / 60000));
+        return `
+          <div data-open-detail="${escapeHtml(h.seriesId)}" class="p-3 rounded-2xl bg-white dark:bg-surface-900 border border-slate-200/80 dark:border-white/10 hover:border-indigo-500/40 flex items-center justify-between gap-3 transition cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              ${renderCoverImg(h, 'w-11 h-16')}
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold truncate">${escapeHtml(h.title)}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(h.platform)} • Đã xem Ch. ${escapeHtml(h.chapterNum)}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${formatRelativeTime(mins)}</p>
+              </div>
+            </div>
+            <a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer" data-stop-prop="true" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shrink-0">Đọc tiếp ↗</a>
+          </div>`;
+      }).join('');
+    }
+
+    function openDetailDrawer(seriesId) {
+      const item = state.series.find(s => s.seriesId === seriesId);
+      if (!item) return;
+      recordHistory(item);
+      const isFollowed = state.followedIds.has(item.seriesId);
+
+      document.getElementById('drawer-type-badge').textContent = item.type;
+      document.getElementById('drawer-platform-badge').textContent = item.platform;
+
+      const content = document.getElementById('drawer-content');
+      content.innerHTML = `
+        <div class="flex gap-4">
+          ${renderCoverImg(item, 'w-24 h-36 shadow-lg')}
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <h3 class="text-base font-extrabold leading-snug">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.nativeTitle)}</p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              ${statusBadgeHtml(item.status, 'soft')}
+              ${(item.genres || []).map(g => `<button type="button" data-filter-tag="${escapeHtml(g)}" class="px-2 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-surface-800 hover:bg-indigo-500/20 hover:text-indigo-400 text-slate-600 dark:text-slate-300 transition cursor-pointer">${escapeHtml(g)}</button>`).join('')}
+            </div>
+            <p class="text-xs font-bold text-indigo-500 pt-1">Mới nhất: Ch. ${escapeHtml(item.chapterNum)} (${escapeHtml(item.rawChapter)})</p>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.description || '')}</p>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-toggle-follow="${escapeHtml(item.seriesId)}" data-refresh-drawer="${escapeHtml(item.seriesId)}" class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition cursor-pointer ${isFollowed ? 'bg-amber-500/15 border-amber-500/30 text-amber-500' : 'border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-surface-800'}">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isFollowed ? 'fill-current' : ''}"></i>
+            <span>${isFollowed ? 'Đang theo dõi' : 'Theo dõi'}</span>
+          </button>
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-record-read="${escapeHtml(item.seriesId)}" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Đọc trang gốc</span>
+          </a>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" data-copy-val="${escapeHtml(item.nativeTitle)}" data-copy-lbl="tên gốc" class="flex-1 py-2 px-3 rounded-xl text-xs border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-surface-800 flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy tên gốc
+          </button>
+          <button type="button" data-copy-val="${escapeHtml(item.url)}" data-copy-lbl="link trực tiếp" class="flex-1 py-2 px-3 rounded-xl text-xs border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-surface-800 flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i> Copy link gốc
+          </button>
+        </div>
+
+        ${Array.isArray(item.allOfficialLinks) && item.allOfficialLinks.length ? `
+          <div class="space-y-2">
+            <p class="text-xs font-bold">Các liên kết chính thức khác</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${item.allOfficialLinks.map(lk => `
+                <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 dark:bg-surface-800 hover:text-indigo-500 transition">
+                  <span>${escapeHtml(lk.site || 'Trang gốc')}</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>`).join('')}
+            </div>
+          </div>` : ''}
+      `;
+
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('detail-drawer').classList.remove('translate-x-full');
+      if (window.lucide) lucide.createIcons({ nodes: [content] });
+    }
+
+    function closeDetailDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('detail-drawer').classList.add('translate-x-full');
+    }
+
+    function renderAllVisibleViews() {
+      updateNavCounts();
+      if (state.activeTab === 'home') {
+        renderBXH();
+        renderHeroBanner();
+        renderFeed();
+      } else if (state.activeTab === 'following') {
+        renderFollowing();
+      } else if (state.activeTab === 'history') {
+        renderHistory();
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('mobile-nav').classList.add('hidden');
+      renderAllVisibleViews();
+    }
+
+    // =========================================================================
+    // 8. INIT & EVENT WIRING
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        if (localStorage.getItem('rawpulse_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (_) {}
+
+      await loadPersistedData();
+      renderAllVisibleViews();
+      startHeroAutoPlay();
+      if (window.lucide) lucide.createIcons();
+
+      // If hosted on GitHub Pages with GitHub Actions auto-sync, merge ./data/latest.json first
+      try {
+        const res = await fetch('./data/latest.json?t=' + Date.now());
+        if (res.ok) {
+          const snap = await res.json();
+          if (snap && Array.isArray(snap.items) && snap.items.length) {
+            const byId = new Map(state.series.map(s => [s.seriesId, s]));
+            const byTitle = new Map(state.series.map(s => [s.title.toLowerCase().trim(), s]));
+            snap.items.forEach(item => {
+              const tKey = (item.title || '').toLowerCase().trim();
+              const existing = byId.get(item.seriesId) || byTitle.get(tKey);
+              if (existing) {
+                if (item.coverUrl) existing.coverUrl = item.coverUrl;
+                if (item.url && isDirectUrl(item.url)) existing.url = item.url;
+                if (item.chapterNum && item.chapterNum !== 'Mới') {
+                  existing.chapterNum = item.chapterNum;
+                  existing.rawChapter = item.rawChapter || existing.rawChapter;
+                }
+                if (typeof item.minutesAgo === 'number') existing.minutesAgo = Math.min(existing.minutesAgo, item.minutesAgo);
+              } else {
+                state.series.push(item);
+                byId.set(item.seriesId, item);
+                if (tKey) byTitle.set(tKey, item);
+              }
+            });
+            await idbPut('catalog_series', state.series);
+            renderAllVisibleViews();
+          }
+        }
+      } catch (_) {}
+
+      // Check updates on followed series immediately upon entering page
+      checkFollowedUpdatesAndNotify();
+
+      // Silent background sync (covers + full multi-slice catalog across JP/KR/CN + MangaDex)
+      silentSyncSeedCovers().then(() => startSilentBackgroundSync());
+
+      // Navigation
+      document.getElementById('btn-brand-home').addEventListener('click', () => switchTab('home'));
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      });
+
+      // Theme
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('rawpulse_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      });
+
+      // Notification Popover
+      const popover = document.getElementById('notif-popover');
+      document.getElementById('btn-notifications').addEventListener('click', e => {
+        e.stopPropagation();
+        popover.classList.toggle('hidden');
+      });
+      document.getElementById('btn-mark-all-read').addEventListener('click', () => {
+        state.notifications.forEach(n => { n.read = true; });
+        saveMeta();
+        renderNotificationUI();
+      });
+      document.getElementById('btn-browser-notif').addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast('Trình duyệt không hỗ trợ thông báo đẩy.', 'info');
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          showToast(perm === 'granted' ? 'Đã bật thông báo trình duyệt cho chương mới!' : 'Bạn đã tắt quyền thông báo trình duyệt.', perm === 'granted' ? 'success' : 'info');
+        } catch (_) {}
+      });
+
+      // Global Search
+      document.getElementById('global-search').addEventListener('input', e => {
+        state.filters.search = e.target.value;
+        state.visibleLimit = 30;
+        if (state.activeTab !== 'home') switchTab('home');
+        else renderFeed();
+      });
+      document.getElementById('btn-search-remote').addEventListener('click', () => {
+        searchRemoteAndMerge(document.getElementById('global-search').value);
+      });
+
+      // Hero Banner controls
+      document.getElementById('btn-hero-prev').addEventListener('click', () => { state.heroIndex--; renderHeroBanner(); });
+      document.getElementById('btn-hero-next').addEventListener('click', () => { state.heroIndex++; renderHeroBanner(); });
+      document.getElementById('btn-hero-playpause').addEventListener('click', () => {
+        state.heroPlaying = !state.heroPlaying;
+        const icon = document.getElementById('icon-hero-pp');
+        icon.setAttribute('data-lucide', state.heroPlaying ? 'pause' : 'play');
+        if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('btn-hero-playpause')] });
+        startHeroAutoPlay();
+      });
+
+      // BXH controls
+      document.querySelectorAll('.bxh-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.bxhMode = btn.dataset.bxhMode; renderBXH(); });
+      });
+      document.querySelectorAll('.bxh-period-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.bxhPeriod = btn.dataset.bxhPeriod; renderBXH(); });
+      });
+
+      // Feed filters
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        btn.addEventListener('click', () => { state.filters.type = btn.dataset.type; state.visibleLimit = 30; renderFeed(); });
+      });
+      document.getElementById('feed-status').addEventListener('change', e => { state.filters.status = e.target.value; state.visibleLimit = 30; renderFeed(); });
+      document.getElementById('feed-sort').addEventListener('change', e => { state.filters.sort = e.target.value; renderFeed(); });
+      document.getElementById('btn-view-grid').addEventListener('click', () => { state.viewMode = 'grid'; renderFeed(); });
+      document.getElementById('btn-view-table').addEventListener('click', () => { state.viewMode = 'table'; renderFeed(); });
+
+      // Following & History actions
+      document.getElementById('btn-check-follow-updates').addEventListener('click', async () => {
+        showToast('Đang kiểm tra chương mới cho các bộ bạn theo dõi...', 'info');
+        await silentSyncSeedCovers();
+        checkFollowedUpdatesAndNotify();
+        renderFollowing();
+      });
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        state.history = [];
+        saveMeta();
+        updateNavCounts();
+        renderHistory();
+        showToast('Đã xóa toàn bộ lịch sử đọc', 'info');
+      });
+
+      // Drawer close
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDetailDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', closeDetailDrawer);
+
+      // Global delegated events
+      document.body.addEventListener('click', e => {
+        if (!e.target.closest('#notif-popover') && !e.target.closest('#btn-notifications')) {
+          popover.classList.add('hidden');
+        }
+
+        const heroDot = e.target.closest('[data-hero-dot]');
+        if (heroDot) {
+          state.heroIndex = Number(heroDot.dataset.heroDot);
+          renderHeroBanner();
+          return;
+        }
+
+        const followBtn = e.target.closest('[data-toggle-follow]');
+        if (followBtn) {
+          e.stopPropagation();
+          const sid = followBtn.dataset.toggleFollow;
+          const s = state.series.find(x => x.seriesId === sid);
+          if (state.followedIds.has(sid)) {
+            state.followedIds.delete(sid);
+            showToast('Đã bỏ theo dõi truyện', 'info');
+          } else {
+            state.followedIds.add(sid);
+            if (s) state.lastSeenChapters[sid] = String(s.chapterNum);
+            showToast('Đã theo dõi — sẽ báo ngay khi có chương mới!', 'success');
+          }
+          saveMeta();
+          renderAllVisibleViews();
+          if (followBtn.dataset.refreshDrawer) openDetailDrawer(followBtn.dataset.refreshDrawer);
+          return;
+        }
+
+        const tagBtn = e.target.closest('[data-filter-tag]');
+        if (tagBtn) {
+          e.stopPropagation();
+          const tag = tagBtn.dataset.filterTag;
+          state.filters.search = tag;
+          document.getElementById('global-search').value = tag;
+          closeDetailDrawer();
+          switchTab('home');
+          return;
+        }
+
+        const copyBtn = e.target.closest('[data-copy-val]');
+        if (copyBtn) {
+          e.stopPropagation();
+          copyText(copyBtn.dataset.copyVal, copyBtn.dataset.copyLbl || 'nội dung');
+          return;
+        }
+
+        const readLink = e.target.closest('[data-record-read]');
+        if (readLink) {
+          const item = state.series.find(s => s.seriesId === readLink.dataset.recordRead);
+          if (item) recordHistory(item);
+          return;
+        }
+
+        const notifRow = e.target.closest('[data-notif-open]');
+        if (notifRow) {
+          const n = state.notifications.find(x => x.id === notifRow.dataset.notifOpen);
+          if (n) {
+            n.read = true;
+            saveMeta();
+            renderNotificationUI();
+            popover.classList.add('hidden');
+            openDetailDrawer(n.seriesId);
+          }
+          return;
+        }
+
+        if (e.target.closest('[data-stop-prop="true"]') || e.target.closest('a')) return;
+
+        const detailEl = e.target.closest('[data-open-detail]');
+        if (detailEl) {
+          openDetailDrawer(detailEl.dataset.openDetail);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

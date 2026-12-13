@@ -1,0 +1,1378 @@
+[
+  {
+    "engine": "Comici+",
+    "name": "Champion Cross",
+    "domain": "championcross.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comic Growl",
+    "domain": "comic-growl.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Young Champion",
+    "domain": "youngchampion.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Young Animal",
+    "domain": "younganimal.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Hana to Yume",
+    "domain": "hanayume.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Big Comics",
+    "domain": "bigcomics.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Rimacomi+",
+    "domain": "rimacomiplus.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "HERO'S Web",
+    "domain": "heros-web.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Takecomic",
+    "domain": "takecomic.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Hayacomic",
+    "domain": "hayacomic.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "MAGKAN",
+    "domain": "kansai.mag-garden.co.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "COMIC MeDu",
+    "domain": "g-comi.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comic PASH!",
+    "domain": "comicpash.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "KimiComi",
+    "domain": "kimicomi.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comic Room Base",
+    "domain": "comic-room-base.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comirela",
+    "domain": "comirela.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "BiBiBi Comic",
+    "domain": "bibibi-comic.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Mangalt",
+    "domain": "mangalt.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comici Comic",
+    "domain": "comics.comici.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comic Ride",
+    "domain": "comicride.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Manga Bang Comics",
+    "domain": "comics.manga-bang.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "MangaSPA!",
+    "domain": "mangaspa.nikkan-spa.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Asacomi",
+    "domain": "asacomi.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "NamiComic",
+    "domain": "namicomic.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Pia Comic",
+    "domain": "piacomic.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comic J&N",
+    "domain": "comic.j-nbooks.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "booklistaSTUDIOweb",
+    "domain": "studio.booklista.co.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Manga Zegra",
+    "domain": "manga-zegra.com",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "MANGABU",
+    "domain": "mangabu.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "Comic Ryu Live",
+    "domain": "comic-ryu.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Comici+",
+    "name": "BUNCOMI",
+    "domain": "buncomi.bunshun.jp",
+    "syncMethod": "JSON API / Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "BookWalker Manga",
+    "domain": "bookwalker.jp",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "Pixiv Comic Store",
+    "domain": "comic-store-viewer.pixiv.net",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "DMM Books",
+    "domain": "book.dmm.com",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "FANZA Books",
+    "domain": "book.dmm.co.jp",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "PASH UP!",
+    "domain": "pash-up.jp",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "COMIC nettai",
+    "domain": "comicnettai.com",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "Comic Boost",
+    "domain": "comic-boost.com",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "d Anime Store",
+    "domain": "animestore.docomo.ne.jp",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "dブック",
+    "domain": "dbook.docomo.ne.jp",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "PUBLUS / NFBR",
+    "name": "マンガBANG",
+    "domain": "manga-bang.com",
+    "syncMethod": "Catalog API / HTML",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Shonen Jump+",
+    "domain": "shonenjumpplus.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Tonari no Young Jump",
+    "domain": "tonarinoyj.jp",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Sunday Webry",
+    "domain": "sunday-webry.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Days",
+    "domain": "comic-days.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Kurage Bunch",
+    "domain": "kuragebunch.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "MAGCOMI",
+    "domain": "magcomi.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Gardo",
+    "domain": "comic-gardo.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Zenon",
+    "domain": "comic-zenon.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Web Action",
+    "domain": "comic-action.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Trail",
+    "domain": "comic-trail.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Feel Web",
+    "domain": "feelweb.jp",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Earth Star",
+    "domain": "comic-earthstar.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Border",
+    "domain": "comicborder.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "COMIC OGYAAA!!",
+    "domain": "comic-ogyaaa.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Seasons",
+    "domain": "comic-seasons.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "COMIC Y-OURS",
+    "domain": "comic-y-ours.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "一迅プラス",
+    "domain": "ichicomi.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Manga Time Square",
+    "domain": "mangatime-square.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "OUR FEEL",
+    "domain": "ourfeel.jp",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "&Sofa",
+    "domain": "andsofa.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Morning two",
+    "domain": "morningtwo.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "月マガ基地",
+    "domain": "getsumagakichi.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Biblio Sirius",
+    "domain": "bibliosirius.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "GigaViewer",
+    "name": "Comic Bunch Kai",
+    "domain": "comicbunch-kai.com",
+    "syncMethod": "RSS / Atom Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Yanmaga Web",
+    "domain": "yanmaga.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Comic C'moA",
+    "domain": "cmoa.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "GauGau Monster+",
+    "domain": "gaugau.futabanet.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "BookLive",
+    "domain": "booklive.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Voltage Comics",
+    "domain": "voltage-comics.com",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Manga Yomonga",
+    "domain": "yomonga.com",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Bookhodai",
+    "domain": "bookhodai.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Ohta Web Comic",
+    "domain": "webcomic.ohtabooks.com",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "e-Comic Store",
+    "domain": "e-comi.shogakukan.co.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Kirapo",
+    "domain": "kirapo.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Comic Polca",
+    "domain": "123hon.com/polca",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Comic Nova",
+    "domain": "123hon.com/nova",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Comic Porta",
+    "domain": "comic-porta.com",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Super Hero Comics",
+    "domain": "televikun-super-hero-comics.com",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "S-MANGA",
+    "domain": "s-manga.net",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "ブッコミ",
+    "domain": "sp.handycomic.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Kodansha",
+    "domain": "kodansha.co.jp/comic",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Futabasha",
+    "domain": "futabasha.co.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "Hayakawa",
+    "domain": "hayakawa-online.co.jp",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "SpeedBinb",
+    "name": "MangaPlaza",
+    "domain": "mangaplaza.com",
+    "syncMethod": "HTML / JSON Parser",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Bambi",
+    "name": "MagaPoke",
+    "domain": "pocket.shonenmagazine.com",
+    "syncMethod": "App / Web API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Bambi",
+    "name": "K MANGA",
+    "domain": "kmanga.kodansha.com",
+    "syncMethod": "App / Web API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Bambi",
+    "name": "Ciao Plus",
+    "domain": "ciao.shogakukan.co.jp",
+    "syncMethod": "App / Web API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "ガンガンONLINE",
+    "domain": "ganganonline.com",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "マンガUP",
+    "domain": "manga-up.com",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "月刊少年ガンガン",
+    "domain": "magazine.jp.square-enix.com/gangan/",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "月刊Gファンタジー",
+    "domain": "magazine.jp.square-enix.com/gfantasy/",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "ガンガンJOKER",
+    "domain": "magazine.jp.square-enix.com/joker/",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "ヤングガンガン",
+    "domain": "magazine.jp.square-enix.com/yg/",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "月刊ビッグガンガン",
+    "domain": "magazine.jp.square-enix.com/biggangan/",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Square Enix",
+    "name": "MANGA UP!",
+    "domain": "global.manga-up.com",
+    "syncMethod": "JSON API",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Starts Publishing",
+    "name": "comicグラスト",
+    "domain": "novema.jp/grast",
+    "syncMethod": "HTML / Schedule",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Starts Publishing",
+    "name": "noicomi",
+    "domain": "no-ichigo.jp",
+    "syncMethod": "HTML / Schedule",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Starts Publishing",
+    "name": "comic BERRYS và Berry's fantasy",
+    "domain": "berrys-cafe.jp",
+    "syncMethod": "HTML / Schedule",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Starts Publishing",
+    "name": "OZcomics",
+    "domain": "ozmall.co.jp/ozcomics",
+    "syncMethod": "HTML / Schedule",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Starts Publishing",
+    "name": "BeLuck",
+    "domain": "novema.jp/beluck",
+    "syncMethod": "HTML / Schedule",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "Fire CROSS",
+    "domain": "firecross.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "Com!cFesta",
+    "domain": "comic.iowl.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "アクセスBOOKS",
+    "domain": "s.accessbooks.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "スゴコミック",
+    "domain": "nadeshiko-shoten.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "honto",
+    "domain": "honto.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "DRE Comics",
+    "domain": "drecom-media.jp/drecomics",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "白泉社 e-net!",
+    "domain": "hakusensha-e.net",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "Happyコミック",
+    "domain": "happycomic.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "Comist",
+    "domain": "comist.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "Galcomi",
+    "domain": "galcomi.jp",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "いつでも書店",
+    "domain": "itsudoco.com",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "CLIP STUDIO READER",
+    "name": "ラクラクコミック",
+    "domain": "rakurakucomic.com",
+    "syncMethod": "HTML / Metadata",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Sharp Eblieva",
+    "name": "COCORO BOOKS",
+    "domain": "galapagosstore.com",
+    "syncMethod": "Catalog Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Sharp Eblieva",
+    "name": "コミック.jp",
+    "domain": "comic.jp",
+    "syncMethod": "Catalog Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Sharp Eblieva",
+    "name": "music.jp",
+    "domain": "music-book.jp",
+    "syncMethod": "Catalog Feed",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "ComiWalker",
+    "domain": "comic-walker.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Niconico Manga",
+    "domain": "manga.nicovideo.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "pixiv",
+    "domain": "pixiv.net",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "U-NEXT",
+    "domain": "video.unext.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "DLsite Play",
+    "domain": "dlsite.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "EbookJP",
+    "domain": "ebookjapan.yahoo.co.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "GANMA!",
+    "domain": "ganma.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "コイコミ",
+    "domain": "coicomi.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Drecomi+",
+    "domain": "drecomi-plus.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "まんが王国",
+    "domain": "comic.k-manga.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Piccoma Manga",
+    "domain": "piccoma.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Comico",
+    "domain": "comico.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "まんがセゾン",
+    "domain": "mechacomi.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Corona EX",
+    "domain": "to-corona-ex.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "COMIC FUZ",
+    "domain": "comic-fuz.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Cycomics",
+    "domain": "cycomi.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "YanJan!",
+    "domain": "ynjn.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Goraku Web!",
+    "domain": "gorakuweb.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "JUMP TOON",
+    "domain": "jumptoon.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Jump TOON NEXT!",
+    "domain": "jumptoon-next.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Jump Rookie",
+    "domain": "rookie.shonenjump.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Comici",
+    "domain": "comici.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Alphapolis",
+    "domain": "alphapolis.co.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "ふゅーぷろComics",
+    "domain": "fupro-comics.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Amazon Kindle Manga",
+    "domain": "amazon.co.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Mecha Comic",
+    "domain": "mechacomic.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "MangaONE và Ura Sunday",
+    "domain": "manga-one.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "ゼブラック",
+    "domain": "zebrack-comic.shueisha.co.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "フラコミlike!",
+    "domain": "flowercomics.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "コロコロコミック",
+    "domain": "corocoro.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "まんがクレヨンしんちゃん",
+    "domain": "manga-shinchan.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Zero Sum Online",
+    "domain": "zerosumonline.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Mangano",
+    "domain": "manga-no.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "マンガMee",
+    "domain": "manga-mee.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "MangaMeets",
+    "domain": "manga-meets.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Souffle",
+    "domain": "souffle.life",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "マンガPark",
+    "domain": "manga-park.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "Comic Owl",
+    "domain": "owl-comic.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "宝島すごい！WEB",
+    "domain": "sugoiweb.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "マンガボックス",
+    "domain": "mangabox.me",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "やわらかスピリッツ",
+    "domain": "yawaspi.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "週プレNEWS",
+    "domain": "wpb.shueisha.co.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "日刊月チャン",
+    "domain": "nikkangecchan.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "漫画全巻ドットコム",
+    "domain": "mangazenkan.com",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "週刊マナバナイ",
+    "domain": "manabanai.opinet.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "秋田書店",
+    "domain": "akitashoten.co.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Kadokawa & Độc lập",
+    "name": "最前線",
+    "domain": "sai-zen-sen.jp",
+    "syncMethod": "Hybrid API / RSS",
+    "region": "JP",
+    "enabled": true
+  },
+  {
+    "engine": "Manhwa (Hàn Quốc)",
+    "name": "Naver Webtoon",
+    "domain": "comic.naver.com",
+    "syncMethod": "Webtoon / JSON API",
+    "region": "KR",
+    "enabled": true
+  },
+  {
+    "engine": "Manhwa (Hàn Quốc)",
+    "name": "WEBTOON Global",
+    "domain": "webtoons.com",
+    "syncMethod": "Webtoon / JSON API",
+    "region": "KR",
+    "enabled": true
+  },
+  {
+    "engine": "Manhwa (Hàn Quốc)",
+    "name": "KakaoPage",
+    "domain": "page.kakao.com",
+    "syncMethod": "Webtoon / JSON API",
+    "region": "KR",
+    "enabled": true
+  },
+  {
+    "engine": "Manhwa (Hàn Quốc)",
+    "name": "Kakao Webtoon",
+    "domain": "webtoon.kakao.com",
+    "syncMethod": "Webtoon / JSON API",
+    "region": "KR",
+    "enabled": true
+  },
+  {
+    "engine": "Manhwa (Hàn Quốc)",
+    "name": "Ridibooks",
+    "domain": "ridibooks.com",
+    "syncMethod": "Webtoon / JSON API",
+    "region": "KR",
+    "enabled": true
+  },
+  {
+    "engine": "Manhwa (Hàn Quốc)",
+    "name": "Lezhin Comics",
+    "domain": "lezhin.com",
+    "syncMethod": "Webtoon / JSON API",
+    "region": "KR",
+    "enabled": true
+  },
+  {
+    "engine": "Manhua (Trung Quốc)",
+    "name": "Bilibili Manhua",
+    "domain": "manga.bilibili.com",
+    "syncMethod": "JSON API",
+    "region": "CN",
+    "enabled": true
+  },
+  {
+    "engine": "Manhua (Trung Quốc)",
+    "name": "Kuaikan Manhua",
+    "domain": "kuaikanmanhua.com",
+    "syncMethod": "JSON API",
+    "region": "CN",
+    "enabled": true
+  },
+  {
+    "engine": "Manhua (Trung Quốc)",
+    "name": "Tencent Dongman",
+    "domain": "ac.qq.com",
+    "syncMethod": "JSON API",
+    "region": "CN",
+    "enabled": true
+  }
+]
